@@ -3,9 +3,12 @@
 ![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 ## 📖 Overview
+
+<img width="1835" height="1035" alt="image" src="https://github.com/user-attachments/assets/4ccefb73-cbb9-44a7-8c91-d46ced1daead" />
+<img width="1813" height="1034" alt="image" src="https://github.com/user-attachments/assets/ea2b48bf-73fc-4557-860d-bd20e2a76bc1" />
+<img width="1817" height="1029" alt="image" src="https://github.com/user-attachments/assets/0f845966-939a-44a3-a839-e62625dc2247" />
 
 An **automated OSINT (Open Source Intelligence)** threat analysis platform that monitors Reddit discussions for cybersecurity threats, performs real-time keyword analysis, and generates actionable security recommendations. Built with modern web technologies and designed for scalability.
 
