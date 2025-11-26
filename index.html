@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Siber Tehdit Analiz Sistemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-box li {
+            padding: 5px 0;
+            color: #555;
+        }
+
+        .info-box li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        #startBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        #startBtn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        #startBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-text {
+            color: #666;
+            font-style: italic;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .results-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .results-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .links-input {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .links-input input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .links-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .links-input input:valid {
+            border-color: #28a745;
+        }
+
+        .links-input input::placeholder {
+            color: #adb5bd;
+        }
+
+        .links-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .link-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .link-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .link-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .link-input:valid:not(:placeholder-shown) {
+            border-color: #28a745;
+        }
+
+        .add-link-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .add-link-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .remove-link-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+
+        .remove-link-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ OSINT Analiz Sistemi</h1>
+        <p class="subtitle">Siber Tehdit İstihbarat Platformu</p>
+
+        <div class="info-box">
+            <h3>📊 Sistem Özellikleri</h3>
+            <ul>
+                <li>Reddit'ten siber terör ve saldırı içeriklerini tarar</li>
+                <li>5 varsayılan kaynak VEYA kendi linklerinizi ekleyin</li>
+                <li>Anahtar kelime bazlı OSINT taraması yapar</li>
+                <li>Ülke güvenliği tehdit değerlendirmesi sunar</li>
+                <li>Otomatik çözüm önerileri üretir</li>
+            </ul>
+        </div>
+
+        <div class="links-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #333; margin: 0;">🔗 Reddit Linkleri (Opsiyonel)</h3>
+                <button onclick="addLinkInput()" class="add-link-btn">+ Link Ekle</button>
+            </div>
+            <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">
+                💡 Link girişi boş bırakılırsa varsayılan 5 link kullanılır
+            </p>
+            <div id="linksContainer">
+                <div class="link-input-group">
+                    <input type="url" class="link-input" placeholder="Reddit Link (örn: https://www.reddit.com/r/cybersecurity/comments/...)">
+                    <button onclick="removeLinkInput(this)" class="remove-link-btn">×</button>
+                </div>
+            </div>
+        </div>
+
+        <button id="startBtn" onclick="startOSINT()">
+            🚀 TARAMAYI BAŞLAT
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="status-text" id="statusText">OSINT taraması başlatılıyor...</p>
+        </div>
+
+        <div class="success-message" id="successMsg"></div>
+        <div class="error-message" id="errorMsg"></div>
+        
+        <button class="results-btn" id="resultsBtn" onclick="window.location.href='result.html'">
+            📈 SONUÇLARI GÖRÜNTÜLE
+        </button>
+    </div>
+
+    <script>
+        function addLinkInput() {
+            const container = document.getElementById('linksContainer');
+            const newGroup = document.createElement('div');
+            newGroup.className = 'link-input-group';
+            newGroup.innerHTML = `
+                <input type="url" class="link-input" placeholder="Reddit Link (örn: https://www.reddit.com/r/cybersecurity/comments/...)">
+                <button onclick="removeLinkInput(this)" class="remove-link-btn">×</button>
+            `;
+            container.appendChild(newGroup);
+        }
+
+        function removeLinkInput(btn) {
+            const container = document.getElementById('linksContainer');
+            // Keep at least one input
+            if (container.children.length > 1) {
+                btn.parentElement.remove();
+            }
+        }
+
+        function startOSINT() {
+            const btn = document.getElementById('startBtn');
+            const loading = document.getElementById('loading');
+            const statusText = document.getElementById('statusText');
+            const successMsg = document.getElementById('successMsg');
+            const errorMsg = document.getElementById('errorMsg');
+            const resultsBtn = document.getElementById('resultsBtn');
+
+            // Get user links
+            const linkInputs = document.querySelectorAll('.link-input');
+            const userLinks = [];
+            
+            linkInputs.forEach(input => {
+                const link = input.value.trim();
+                if (link && link.includes('reddit.com')) {
+                    userLinks.push(link);
+                }
+            });
+
+            // Reset previous messages
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+            resultsBtn.style.display = 'none';
+
+            // Show loading
+            btn.disabled = true;
+            loading.style.display = 'block';
+
+            // Simulate processing stages
+            const stages = [
+                'OSINT taraması başlatılıyor...',
+                'Reddit kaynaklarına bağlanılıyor...',
+                'Siber terör içerikleri aranıyor...',
+                'Yorumlar analiz ediliyor...',
+                'Anahtar kelimeler taranıyor...',
+                'Tehdit değerlendirmesi yapılıyor...',
+                'Veritabanına kaydediliyor...'
+            ];
+
+            let stageIndex = 0;
+            const stageInterval = setInterval(() => {
+                if (stageIndex < stages.length) {
+                    statusText.textContent = stages[stageIndex];
+                    stageIndex++;
+                }
+            }, 2000);
+
+            // AJAX request to process.php
+            fetch('process.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'start_osint',
+                    user_links: userLinks.length > 0 ? userLinks : null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                clearInterval(stageInterval);
+                loading.style.display = 'none';
+                btn.disabled = false;
+
+                if (data.success) {
+                    successMsg.innerHTML = `
+                        <strong>✓ Tarama Tamamlandı!</strong><br>
+                        ${data.links_found} kaynak analiz edildi.<br>
+                        ${data.comments_found} yorum incelendi.<br>
+                        ${data.threats_found} tehdit tespit edildi.
+                    `;
+                    successMsg.style.display = 'block';
+                    resultsBtn.style.display = 'inline-block';
+                } else {
+                    errorMsg.innerHTML = `
+                        <strong>✗ Hata Oluştu!</strong><br>
+                        ${data.message || 'Tarama sırasında bir sorun oluştu.'}
+                    `;
+                    errorMsg.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                clearInterval(stageInterval);
+                loading.style.display = 'none';
+                btn.disabled = false;
+                
+                errorMsg.innerHTML = `
+                    <strong>✗ Bağlantı Hatası!</strong><br>
+                    Sunucuya bağlanılamıyor. XAMPP'ın çalıştığından emin olun.<br>
+                    Detay: ${error.message}
+                `;
+                errorMsg.style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>

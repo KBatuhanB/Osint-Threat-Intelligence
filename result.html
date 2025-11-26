@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Analiz Sonuçları</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header .timestamp {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            float: right;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .risk-overview {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .risk-level {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .risk-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .risk-high {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .risk-elevated {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .risk-moderate {
+            background: #28a745;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .threat-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .threat-level-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .badge-critical {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-high {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .badge-medium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .badge-low {
+            background: #28a745;
+            color: white;
+        }
+
+        .keywords {
+            margin-top: 10px;
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 5px 10px;
+            margin: 3px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            color: #495057;
+        }
+
+        .comment-box {
+            background: white;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 3px solid #6c757d;
+            border-radius: 5px;
+        }
+
+        .recommendation-card {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+        }
+
+        .priority-urgent {
+            border-left-color: #dc3545;
+        }
+
+        .priority-high {
+            border-left-color: #fd7e14;
+        }
+
+        .priority-medium {
+            border-left-color: #ffc107;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .priority-urgent .priority-badge {
+            background: #dc3545;
+            color: white;
+        }
+
+        .priority-high .priority-badge {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .priority-medium .priority-badge {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .recommendation-card h4 {
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .impact {
+            background: #e7f3ff;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-style: italic;
+            color: #004085;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .collapsible {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .collapsible:hover {
+            opacity: 0.8;
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .collapsible-content.active {
+            max-height: 2000px;
+        }
+
+        .url-link {
+            color: #667eea;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .url-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="window.location.href='index.html'">⬅ Yeni Tarama</button>
+            <h1>🛡️ OSINT Analiz Sonuçları</h1>
+            <p class="timestamp" id="timestamp">Yükleniyor...</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <p>📊 Veriler yükleniyor...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <!-- Risk Overview -->
+            <div class="risk-overview">
+                <h2>Genel Risk Değerlendirmesi</h2>
+                <div id="riskLevel"></div>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+
+            <!-- Detected Threats -->
+            <div class="section">
+                <h2>🔍 Tespit Edilen Tehditler</h2>
+                <div id="threatsList"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="section">
+                <h2>💡 Çözüm Önerileri ve Güvenlik Tedbirleri</h2>
+                <div id="recommendationsList"></div>
+            </div>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Fetch and display results
+        async function loadResults() {
+            try {
+                const response = await fetch('get_results.php');
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Veri yüklenirken hata oluştu');
+                }
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+                // Display timestamp
+                document.getElementById('timestamp').textContent = 
+                    `Analiz Tarihi: ${data.analysis_date}`;
+
+                // Display risk level
+                displayRiskLevel(data.overall_risk);
+
+                // Display statistics
+                displayStatistics(data.statistics);
+
+                // Display threats
+                displayThreats(data.threats);
+
+                // Display recommendations
+                displayRecommendations(data.recommendations);
+
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').innerHTML = `
+                    <strong>Hata!</strong><br>
+                    ${error.message}<br>
+                    <small>XAMPP ve veritabanının çalıştığından emin olun.</small>
+                `;
+            }
+        }
+
+        function displayRiskLevel(riskText) {
+            const riskDiv = document.getElementById('riskLevel');
+            let riskClass = 'risk-moderate';
+            
+            if (riskText.includes('CRITICAL')) {
+                riskClass = 'risk-critical';
+            } else if (riskText.includes('HIGH')) {
+                riskClass = 'risk-high';
+            } else if (riskText.includes('ELEVATED')) {
+                riskClass = 'risk-elevated';
+            }
+
+            riskDiv.innerHTML = `
+                <div class="risk-level ${riskClass}">
+                    ${riskText}
+                </div>
+            `;
+        }
+
+        function displayStatistics(stats) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.total_links}</div>
+                    <div class="stat-label">Analiz Edilen Kaynak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.total_comments}</div>
+                    <div class="stat-label">İncelenen Yorum</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.critical_threats}</div>
+                    <div class="stat-label">Kritik Tehdit</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.high_threats}</div>
+                    <div class="stat-label">Yüksek Risk</div>
+                </div>
+            `;
+        }
+
+        function displayThreats(threats) {
+            const threatsList = document.getElementById('threatsList');
+            let html = '';
+
+            threats.forEach((threat, index) => {
+                const badgeClass = `badge-${threat.threat_level.toLowerCase()}`;
+                const keywords = JSON.parse(threat.keywords);
+                
+                html += `
+                    <div class="threat-item">
+                        <span class="threat-level-badge ${badgeClass}">${threat.threat_level}</span>
+                        <h3 class="collapsible" onclick="toggleCollapse(${index})">
+                            ${threat.title} 
+                            <span style="float: right; font-size: 0.8em;">▼</span>
+                        </h3>
+                        <div class="collapsible-content" id="collapse-${index}">
+                            <p style="margin: 15px 0;"><strong>İçerik:</strong> ${threat.content}</p>
+                            <p><strong>Kaynak:</strong> <a href="${threat.url}" target="_blank" class="url-link">${threat.url}</a></p>
+                            <p><strong>Subreddit:</strong> r/${threat.subreddit}</p>
+                            <div class="keywords">
+                                <strong>Tespit Edilen Anahtar Kelimeler:</strong><br>
+                                ${keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('')}
+                            </div>
+                            ${displayComments(threat.comments)}
+                        </div>
+                    </div>
+                `;
+            });
+
+            threatsList.innerHTML = html;
+        }
+
+        function displayComments(comments) {
+            if (!comments || comments.length === 0) {
+                return '';
+            }
+
+            let html = '<div style="margin-top: 15px;"><strong>Yorumlar:</strong>';
+            comments.forEach(comment => {
+                const keywords = JSON.parse(comment.keywords);
+                html += `
+                    <div class="comment-box">
+                        <p>${comment.content}</p>
+                        ${keywords.length > 0 ? `
+                            <div class="keywords">
+                                ${keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function displayRecommendations(recommendations) {
+            const recList = document.getElementById('recommendationsList');
+            let html = '';
+
+            recommendations.forEach(rec => {
+                const priorityClass = `priority-${rec.priority.toLowerCase()}`;
+                html += `
+                    <div class="recommendation-card ${priorityClass}">
+                        <span class="priority-badge">${rec.priority}</span>
+                        <h4>📌 ${rec.category}</h4>
+                        <p><strong>Öneri:</strong> ${rec.recommendation}</p>
+                        <div class="impact">
+                            <strong>Beklenen Etki:</strong> ${rec.impact}
+                        </div>
+                    </div>
+                `;
+            });
+
+            recList.innerHTML = html;
+        }
+
+        function toggleCollapse(index) {
+            const content = document.getElementById(`collapse-${index}`);
+            content.classList.toggle('active');
+        }
+
+        // Load results on page load
+        window.addEventListener('load', loadResults);
+    </script>
+</body>
+</html>
